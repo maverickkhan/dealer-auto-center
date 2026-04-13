@@ -1,0 +1,16 @@
+# One-command review:
+#   docker compose up --build
+# Then open http://localhost:5173
+
+services:
+  dealerautocenter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dealerautocenter:latest
+    container_name: dealerautocenter
+    ports:
+      # Host 5173 (matches the dev-server port so docs stay consistent)
+      # → container 80 (nginx)
+      - "5173:80"
+    restart: unless-stopped

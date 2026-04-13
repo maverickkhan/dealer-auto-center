@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+
+  --color-ink-50:  #f5f6fa;
+  --color-ink-100: #e6e8f0;
+  --color-ink-200: #cfd3e2;
+  --color-ink-300: #a4aac4;
+  --color-ink-400: #747b9a;
+  --color-ink-500: #4a5175;
+  --color-ink-600: #2f3454;
+  --color-ink-700: #1d2140;
+  --color-ink-800: #12152b;
+  --color-ink-900: #080a1a;
+  --color-ink-950: #04050f;
+
+  --color-brand-50:  #eef4ff;
+  --color-brand-100: #dae6ff;
+  --color-brand-200: #bcd2ff;
+  --color-brand-300: #8cb2ff;
+  --color-brand-400: #5e8bff;
+  --color-brand-500: #3a66ff;
+  --color-brand-600: #2244f5;
+  --color-brand-700: #1a34d0;
+  --color-brand-800: #1a2da3;
+  --color-brand-900: #1b2d7f;
+
+  --color-accent-400: #ff5ea8;
+  --color-accent-500: #ff2a8a;
+  --color-accent-600: #e9106c;
+}
+
+@layer base {
+  html, body, #root {
+    min-height: 100dvh;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    color: var(--color-ink-100);
+    background: var(--color-ink-950);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-brand-500) 55%, transparent);
+    color: #fff;
+  }
+  /* Custom scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-brand-500) 60%, transparent) transparent;
+  }
+}
+
+@layer components {
+  .glass {
+    background: color-mix(in oklab, var(--color-ink-800) 55%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid color-mix(in oklab, var(--color-ink-100) 8%, transparent);
+  }
+  .glass-strong {
+    background: color-mix(in oklab, var(--color-ink-800) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid color-mix(in oklab, var(--color-ink-100) 12%, transparent);
+  }
+  .gradient-text {
+    background: linear-gradient(90deg, #fff 0%, #bcd2ff 35%, #ff5ea8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5
+           font-medium text-white transition-all duration-200
+           shadow-[0_10px_40px_-12px_rgba(58,102,255,0.7)]
+           hover:shadow-[0_14px_50px_-12px_rgba(58,102,255,0.9)]
+           hover:-translate-y-0.5 active:translate-y-0
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    background: linear-gradient(135deg, #3a66ff 0%, #7a3aff 55%, #ff2a8a 100%);
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-xl px-4 py-2 text-ink-200
+           border border-white/10 bg-white/5 hover:bg-white/10 hover:text-white
+           transition-all duration-200;
+  }
+  .field {
+    @apply w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3
+           text-ink-50 placeholder:text-ink-400
+           focus:outline-none focus:border-brand-400
+           focus:ring-4 focus:ring-brand-500/20
+           transition-all duration-200;
+  }
+  .field-error {
+    @apply border-accent-500/60 focus:border-accent-500
+           focus:ring-accent-500/20;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium
+           border border-white/10 bg-white/5 text-ink-200;
+  }
+}
+
+/* Ambient glows */
+.glow-orb {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+.glow-orb--a {
+  top: -10%; left: -10%;
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, #3a66ff 0%, transparent 60%);
+}
+.glow-orb--b {
+  bottom: -15%; right: -10%;
+  width: 620px; height: 620px;
+  background: radial-gradient(circle, #ff2a8a 0%, transparent 60%);
+}
+.glow-orb--c {
+  top: 35%; left: 45%;
+  width: 440px; height: 440px;
+  background: radial-gradient(circle, #7a3aff 0%, transparent 60%);
+  opacity: 0.35;
+}
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.1) 50%,
+    rgba(255,255,255,0.04) 100%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s linear infinite;
+}
