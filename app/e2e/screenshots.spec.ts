@@ -1,10 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { mockProducts } from './fixtures'
 
-// Screenshots wait on real UI state (cards visible, form rendered, status role
-// present) instead of fixed sleeps — each shot is captured the instant the
-// page is meaningfully "done".
-
 test.describe('Screenshots', () => {
   test('desktop listing', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -80,8 +76,6 @@ test.describe('Screenshots', () => {
       .click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    // Wait until a known child inside the dialog is painted — guarantees the
-    // framer-motion entry animation has started AND content is attached.
     await expect(dialog.getByRole('heading', { name: 'Dodge 1' })).toBeVisible()
     await page.screenshot({
       path: 'test-results/screenshots/product-detail-modal.png',

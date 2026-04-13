@@ -1,6 +1,3 @@
-# Keep the build context small and deterministic — Dockerfile only COPYs
-# from app/, so anything under app/ that shouldn't be shipped goes here.
-
 **/node_modules
 **/dist
 **/test-results
@@ -13,13 +10,10 @@
 **/playwright/.cache
 **/.tmp
 
-# Don't leak unused Docker config files into the build context
-# (nginx.conf IS needed — it's COPY'd by the Dockerfile)
 Dockerfile
 docker-compose.yml
 .dockerignore
 
-# Local editor / OS files
 .idea/
 .vscode/
 *.swp

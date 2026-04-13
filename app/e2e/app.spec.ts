@@ -57,9 +57,7 @@ test.describe('Listing page', () => {
 
   test('debounced search filters the grid', async ({ page }) => {
     await page.getByPlaceholder(/Search cars/i).fill('kawasaki')
-    // Use exact-text match — "/8 results/" would also match "18 results".
     await expect(page.getByText('8 results', { exact: true })).toBeVisible()
-    // PAGE_SIZE is 6, so page 1 shows 6 of the 8 matches.
     await expect(cards(page)).toHaveCount(6)
     const titles = await cards(page).locator('h3').allTextContents()
     titles.forEach((t) => expect(t.toLowerCase()).toContain('kawasaki'))
@@ -69,16 +67,14 @@ test.describe('Listing page', () => {
     const search = page.getByPlaceholder(/Search cars/i)
     await search.fill('dodge')
     await expect(page.getByText(/10 results/)).toBeVisible()
-    // 10 matches but PAGE_SIZE=6 → first page shows 6.
     await expect(cards(page)).toHaveCount(6)
 
     await page.getByRole('button', { name: /Clear search/i }).click()
     await expect(page.getByText(/18 results/)).toBeVisible()
-    await expect(cards(page)).toHaveCount(6) // back to PAGE_SIZE
+    await expect(cards(page)).toHaveCount(6)
   })
 
-  test('sort uses SALE price, not list price (regression for discount bug)', async ({ page }) => {
-    // Custom fixture: varying discounts so list-price vs sale-price orderings differ.
+  test('sort uses sale price, not list price', async ({ page }) => {
     const cars = [
       { id: 101, title: 'Alpha', description: 'a', category: 'vehicle',
         price: 100, discountPercentage: 50, rating: 4, stock: 10, brand: 'B',
@@ -90,8 +86,6 @@ test.describe('Listing page', () => {
         price: 120, discountPercentage: 20, rating: 4, stock: 10, brand: 'B',
         thumbnail: 'https://dummyjson.com/image/i/products/1/thumbnail.jpg', images: [] },
     ]
-    // Override both category endpoints from the beforeEach mock. The app fetches
-    // both; we give it 3 vehicles and 0 motorcycles.
     await page.unroute('**/dummyjson.com/products/category/vehicle**')
     await page.unroute('**/dummyjson.com/products/category/motorcycle**')
     await page.route('**/dummyjson.com/products/category/vehicle**', async (route) =>
@@ -111,14 +105,11 @@ test.describe('Listing page', () => {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await expect(cards(page)).toHaveCount(3)
 
-    // Sale prices: Alpha=$50, Beta=$80, Gamma=$96. List prices: Beta=$80, Alpha=$100, Gamma=$120.
-    // Ascending by SALE should produce Alpha, Beta, Gamma (not Beta, Alpha, Gamma).
     await page.locator('select').nth(1).selectOption('price-asc')
     await expect(cards(page).nth(0).locator('h3')).toHaveText('Alpha')
     await expect(cards(page).nth(1).locator('h3')).toHaveText('Beta')
     await expect(cards(page).nth(2).locator('h3')).toHaveText('Gamma')
 
-    // Descending by SALE should produce Gamma, Beta, Alpha.
     await page.locator('select').nth(1).selectOption('price-desc')
     await expect(cards(page).nth(0).locator('h3')).toHaveText('Gamma')
     await expect(cards(page).nth(1).locator('h3')).toHaveText('Beta')
@@ -128,7 +119,6 @@ test.describe('Listing page', () => {
   test('sort by price ascending orders cards cheapest first', async ({ page }) => {
     await page.locator('select').nth(1).selectOption('price-asc')
     await expect(cards(page)).toHaveCount(6)
-    // Cheapest item is Kawasaki 1 = $5500 (5500 * 0.95 = $5,225 sale)
     await expect(cards(page).first().locator('h3')).toHaveText('Kawasaki 1')
 
     const prices = await page.$$eval('main article .text-2xl', (nodes) =>
@@ -142,7 +132,6 @@ test.describe('Listing page', () => {
   test('sort by price descending orders cards priciest first', async ({ page }) => {
     await page.locator('select').nth(1).selectOption('price-desc')
     await expect(cards(page)).toHaveCount(6)
-    // Priciest is Dodge 10 = $30,000 ($28,500 sale)
     await expect(cards(page).first().locator('h3')).toHaveText('Dodge 10')
 
     const prices = await page.$$eval('main article .text-2xl', (nodes) =>
@@ -156,7 +145,6 @@ test.describe('Listing page', () => {
   test('category filter narrows to vehicle only', async ({ page }) => {
     await page.locator('select').first().selectOption('vehicle')
     await expect(page.getByText(/10 results/)).toBeVisible()
-    // 10 matches, PAGE_SIZE=6 → first page shows 6.
     await expect(cards(page)).toHaveCount(6)
     const categories = await cards(page).locator('.text-brand-300').allTextContents()
     categories.forEach((c) => expect(c.trim().toLowerCase()).toBe('vehicle'))
@@ -194,8 +182,6 @@ test.describe('Listing page error state', () => {
     const VEHICLE = '**/dummyjson.com/products/category/vehicle**'
     const MOTORCYCLE = '**/dummyjson.com/products/category/motorcycle**'
 
-    // Phase 1: abort both category fetches. React StrictMode double-mounts the
-    // effect in dev, so we must reject every request until we explicitly swap.
     await page.route(VEHICLE, (route) => route.abort('failed'))
     await page.route(MOTORCYCLE, (route) => route.abort('failed'))
 
@@ -204,7 +190,6 @@ test.describe('Listing page error state', () => {
       timeout: 10_000,
     })
 
-    // Phase 2: swap the handlers to serve success payloads, then retry.
     await page.unroute(VEHICLE)
     await page.unroute(MOTORCYCLE)
     await page.route(VEHICLE, async (route) =>
@@ -393,13 +378,10 @@ test.describe('Signup ↔ Signin cross-link', () => {
     await expect(page.getByRole('heading', { name: /Welcome back/i })).toBeVisible()
   })
 
-  test('Terms and Privacy are real buttons (no dead href="#" anchors)', async ({ page }) => {
+  test('Terms and Privacy are buttons, not anchors', async ({ page }) => {
     await goto(page, '/signup')
-    // These should be buttons, not anchors — clicking an anchor with href="#" would
-    // append a # to the URL.
     await expect(page.getByRole('button', { name: 'Terms' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Privacy Policy' })).toBeVisible()
-    // The anchor selector should find zero matches for these labels.
     await expect(page.getByRole('link', { name: 'Terms' })).toHaveCount(0)
   })
 
@@ -416,7 +398,6 @@ test.describe('Modals', () => {
     await goto(page, '/inventory')
     await expect(cards(page).first()).toBeVisible({ timeout: 10_000 })
 
-    // First card after name-asc is "Dodge 1" from the fixture
     await cards(page)
       .first()
       .getByRole('button', { name: /View details for Dodge 1/i })
@@ -425,7 +406,6 @@ test.describe('Modals', () => {
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('heading', { name: 'Dodge 1' })).toBeVisible()
-    // Description copy from the fixture
     await expect(dialog.getByText('Description for test item 1.')).toBeVisible()
   })
 
@@ -487,12 +467,10 @@ test.describe('Modals', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('heading', { name: /Reset your password/i })).toBeVisible()
 
-    // Invalid email → inline error inside the modal
     await dialog.getByLabel('Email address').fill('not-an-email')
     await dialog.getByRole('button', { name: /Send reset link/i }).click()
     await expect(dialog.getByText('Enter a valid email address')).toBeVisible()
 
-    // Valid email → confirmation state
     await dialog.getByLabel('Email address').fill('abdul@example.com')
     await dialog.getByRole('button', { name: /Send reset link/i }).click()
     await expect(dialog.getByRole('status')).toBeVisible()
@@ -521,7 +499,6 @@ test.describe('Responsive', () => {
     const boxA = await first.boundingBox()
     const boxB = await second.boundingBox()
     expect(boxA && boxB).toBeTruthy()
-    // On mobile, second card should be BELOW the first (single column)
     expect(boxB!.y).toBeGreaterThan(boxA!.y + 100)
 
     await ctx.close()

@@ -15,8 +15,6 @@ export function ProductDetailModal({
   const sale = product ? salePrice(product) : 0
   const hasDiscount = product ? product.discountPercentage > 0 : false
 
-  // Reset the favourite state whenever the modal transitions between products
-  // so the state doesn't leak across different cards. Derived-state pattern.
   const [lastProductId, setLastProductId] = useState<number | null>(product?.id ?? null)
   if (product && product.id !== lastProductId) {
     setLastProductId(product.id)

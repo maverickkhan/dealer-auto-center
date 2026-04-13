@@ -15,8 +15,6 @@ export function ProductCard({
   const hasDiscount = product.discountPercentage > 0
   const sale = salePrice(product)
 
-  // Callback ref runs synchronously when the <img> is attached. Cached images can
-  // fire `load` before React wires up onLoad, so check `complete` here too.
   const imgRef = useCallback((node: HTMLImageElement | null) => {
     if (node?.complete && node.naturalWidth > 0) {
       setLoaded(true)

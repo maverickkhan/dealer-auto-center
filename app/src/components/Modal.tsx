@@ -25,7 +25,6 @@ export function Modal({ open, onClose, title, description, size = 'md', children
   const labelId = `${baseId}-title`
   const descId = `${baseId}-desc`
 
-  // ESC to close + lock body scroll + manage focus
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -35,15 +34,12 @@ export function Modal({ open, onClose, title, description, size = 'md', children
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
 
-    // Remember what had focus before the dialog opened, then move focus
-    // inside so keyboard users land in the dialog.
     previousFocusRef.current = document.activeElement as HTMLElement | null
     dialogRef.current?.focus()
 
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prevOverflow
-      // Restore focus to whatever triggered the dialog.
       const toRestore = previousFocusRef.current
       if (toRestore && typeof toRestore.focus === 'function') {
         toRestore.focus()

@@ -15,8 +15,6 @@ type FormValues = {
 type FormErrors = Partial<Record<keyof FormValues, string>>
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-// Phone: allowed characters are digits, spaces, dashes, parens, dots, plus a single
-// leading '+'. The *real* check below counts digits — between 7 and 15 per ITU E.164.
 const phoneAllowedRe = /^\+?[\d\s\-().]+$/
 
 function countDigits(s: string): number {
@@ -92,8 +90,6 @@ export function FormPage() {
 
   const onBlur = (key: keyof FormValues) => (value: string) => {
     setTouched((t) => ({ ...t, [key]: true }))
-    // Validate against the DOM value to avoid the stale-closure trap when
-    // onChange and onBlur fire in the same tick.
     setErrors(validate({ ...values, [key]: value }))
   }
 

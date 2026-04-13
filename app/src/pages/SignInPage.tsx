@@ -37,7 +37,6 @@ export function SignInPage() {
 
   const onBlur = (key: keyof Values) => (value: string) => {
     setTouched((t) => ({ ...t, [key]: true }))
-    // Validate against the DOM value to avoid the stale-closure trap.
     setErrors(validate({ ...values, [key]: value }))
   }
 

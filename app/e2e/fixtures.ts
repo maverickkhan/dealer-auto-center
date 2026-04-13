@@ -31,11 +31,6 @@ function makeProduct(i: number, overrides: Partial<Product> = {}): Product {
   }
 }
 
-// 10 cars (vehicle) + 8 motorcycles = 18 total.
-// At PAGE_SIZE=6 the grid is 3 pages, which exercises pagination in both directions.
-// Titles are deliberately sortable: "Dodge 1..10" and "Kawasaki 1..8".
-// Prices: cars 21k..30k, motorcycles 5.5k..9k — so the cheapest is a motorcycle
-// and the priciest is a car, which lets us assert sort direction end-to-end.
 export function buildFixtureProducts(): Product[] {
   const cars: Product[] = []
   for (let i = 1; i <= 10; i++) {
@@ -62,8 +57,6 @@ export function buildFixtureProducts(): Product[] {
   return [...cars, ...bikes]
 }
 
-// Route both category endpoints the app hits (vehicle + motorcycle).
-// Each endpoint returns only its own slice so the shape matches DummyJSON.
 export async function mockProducts(page: Page, items = buildFixtureProducts()) {
   const handler = (categorySlug: string) => async (route: import('@playwright/test').Route) => {
     const products = items.filter((p) => p.category === categorySlug)

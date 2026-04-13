@@ -15,9 +15,6 @@ export function ForgotPasswordModal({ open, onClose, initialEmail = '' }: Props)
   const [error, setError] = useState<string | undefined>(undefined)
   const [sent, setSent] = useState(false)
 
-  // Reset state when the dialog transitions from closed → open so a previous
-  // attempt doesn't leak through. Derived-state pattern (React 19 forbids
-  // setState inside useEffect, so we do it during render gated by a change check).
   const [wasOpen, setWasOpen] = useState(open)
   if (wasOpen !== open) {
     setWasOpen(open)

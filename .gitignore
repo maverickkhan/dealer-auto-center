@@ -1,62 +1,40 @@
-# ---- Dependencies ----
-**/node_modules/
+node_modules
+dist
+build
+.vite
 
-# ---- Build output ----
-**/dist/
-**/build/
-**/.vite/
+test-results
+playwright-report
+playwright/.cache
 
-# ---- Playwright artefacts ----
-**/test-results/
-**/playwright-report/
-**/playwright/.cache/
+*.tsbuildinfo
+.tmp
 
-# ---- TypeScript build info ----
-**/*.tsbuildinfo
-**/.tmp/
-
-# ---- Logs ----
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
-.pnpm-store/
 
-# ---- Env files ----
 .env
 .env.local
 .env.*.local
-!.env.example
 
-# ---- Editor / IDE ----
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# ---- OS ----
 .DS_Store
 Thumbs.db
 ehthumbs.db
 Desktop.ini
-$RECYCLE.BIN/
 
-# ---- Docker / runtime ----
-.docker/
-*.pid
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.suo
+*.sln
+*.sw?
 
-# ---- Misc ----
-coverage/
-.nyc_output/
+coverage
+.nyc_output
 
-# ---- Local notes (kept out of the shared repo) ----
 TIMELINE.md

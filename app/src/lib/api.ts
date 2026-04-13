@@ -1,11 +1,6 @@
 import type { Product, ProductsResponse } from './types'
 
 const BASE = 'https://dummyjson.com'
-
-// DealersAutoCenter is a vehicle dealership, so we only fetch categories that
-// match the brand: cars ("vehicle") + motorcycles. DummyJSON returns ~5 items
-// per category, so the combined set is ~10 items — enough to exercise search,
-// sort, category filter, and pagination (with PAGE_SIZE tuned accordingly).
 const CATEGORIES = ['vehicle', 'motorcycle'] as const
 
 export async function fetchProducts(signal?: AbortSignal): Promise<Product[]> {
